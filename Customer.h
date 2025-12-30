@@ -5,7 +5,7 @@
 #define CUSTOMER_ID_LENGTH 9
 #define NAMES_SEP " "
 #define NAME_PARTS_SEP "- "
-//#define DETAIL_PRINT
+
 
 typedef struct Customer_
 {

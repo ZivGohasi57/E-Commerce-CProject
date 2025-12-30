@@ -12,7 +12,6 @@
 static const char* typeStr[eNofProductType] = { "Fruit Vegtable", "Fridge", "Frozen", "Shelf" };
 static const char* typePrefix[eNofProductType] = { "FV", "FR", "FZ", "SH" };
 
-
 void	initProduct(Product* pProduct)
 {
 	initProductNoBarcode(pProduct);
@@ -56,29 +55,12 @@ int		loadProductFromFile(Product* pProduct, FILE* fp)
 	return 1;
 }
 
-
-
-
-
-
 int saveProductToCompress(Product* pProduct, FILE* fp , char* msg) {
 	int len = (int)strlen(pProduct->name);
-	if (!saveProductBarcodeToCompress(pProduct, fp, len, msg)) {
-		return 0;
-	}
-
-	if (!writeCharsToFile(pProduct->name, len, fp, msg)) {
-		return 0;
-	}
-
-	if (!saveProductCountAndPriceToCompress(pProduct, fp, msg)) {
-		return 0;
-	}
-
-	if (!saveProductDateToCompress(pProduct, fp, msg)) {
-		return 0;
-	}
-	
+	if (!saveProductBarcodeToCompress(pProduct, fp, len, msg)) return 0;
+	if (!writeCharsToFile(pProduct->name, len, fp, msg)) return 0;
+	if (!saveProductCountAndPriceToCompress(pProduct, fp, msg)) return 0;
+	if (!saveProductDateToCompress(pProduct, fp, msg)) return 0;
 	return 1;
 }
 
@@ -88,10 +70,7 @@ int saveProductBarcodeToCompress(Product* pProduct, FILE* fp, int nameLen, const
 	data[1] = ((pProduct->barcode[4] - '0') << 4) | (pProduct->barcode[5] - '0');
 	data[2] = ((pProduct->barcode[6] - '0') << 4) | (pProduct->type << 2) | nameLen >> 2;
 	data[3] = nameLen << 6;
-
-	if (!writeBytesToFile(data, 4, fp, msg)) {
-		return 0;
-	}
+	if (!writeBytesToFile(data, 4, fp, msg)) return 0;
 	return 1;
 }
 
@@ -102,55 +81,36 @@ int saveProductCountAndPriceToCompress(Product* pProduct, FILE* fp, const char* 
 	int noCents = (int)pProduct->price;
 	data[1] = (cents << 1) | (noCents >> 8);
 	data[2] = noCents;
-
-	if (!writeBytesToFile(data, 3, fp, msg)) {
-		return 0;
-	}
+	if (!writeBytesToFile(data, 3, fp, msg)) return 0;
 	return 1;
 }
-
 
 int saveProductDateToCompress(Product* pProduct, FILE* fp, const char* msg) {
 	BYTE data[2] = { 0 };
-
 	data[0] = (pProduct->expiryDate.day << 3) | (pProduct->expiryDate.month >> 1);
 	data[1] = ((pProduct->expiryDate.month << 7) | ((pProduct->expiryDate.year - 2024) << 4));
-
-	if (!writeBytesToFile(data, 2, fp, msg)) {
-		return 0;
-	}
+	if (!writeBytesToFile(data, 2, fp, msg)) return 0;
 	return 1;
 }
 
-
 int	 loadProductFromCompressed(Product* pProduct, FILE* fp) {
 	BYTE data[5];
-	if (fread(data, sizeof(BYTE), 4, fp) != 4) {
-		return 0;
-	}
+	if (fread(data, sizeof(BYTE), 4, fp) != 4) return 0;
 	
 	readBarcodeFromCompressed(data, pProduct->barcode, &pProduct->type);
-	if (!readProductNameFromCompressed(data, pProduct->name, fp)) {
-		return 0;
-	}
+	if (!readProductNameFromCompressed(data, pProduct->name, fp)) return 0;
 	
-	if (fread(data, sizeof(BYTE), 5, fp) != 5) {
-		return 0;
-	}
+	if (fread(data, sizeof(BYTE), 5, fp) != 5) return 0;
 	readProductCountAndPriceFromCompressed(data, &pProduct->price, &pProduct->count);
 
 	readDateFromCompressed(&pProduct->expiryDate, data);
 	return 1;
 }
 
-
-
-
 int	compareProductsByName(const void* prod1, const void* prod2)
 {
 	const Product* pProd1 = (Product*)prod1;
 	const Product* pProd2 = (Product*)prod2;
-
 	return strcmp(pProd1->name, pProd2->name);
 }
 
@@ -158,7 +118,6 @@ int	compareProductsByCount(const void* prod1, const void* prod2)
 {
 	const Product* pProd1 = (Product*)prod1;
 	const Product* pProd2 = (Product*)prod2;
-
 	return pProd1->count - pProd2->count;
 }
 
@@ -166,11 +125,8 @@ int	compareProductsByPrice(const void* prod1, const void* prod2)
 {
 	const Product* pProd1 = (Product*)prod1;
 	const Product* pProd2 = (Product*)prod2;
-
-	if (pProd1->price > pProd2->price)
-		return 1;
-	if (pProd1->price < pProd2->price)
-		return -1;
+	if (pProd1->price > pProd2->price) return 1;
+	if (pProd1->price < pProd2->price) return -1;
 	return 0;
 }
 
@@ -182,9 +138,9 @@ void printProduct(const Product* pProduct)
 	free(dateStr);
 }
 
-void printProductPtr(void* v1)
+void printProductPtr(const void* v1)
 {
-	Product* pProduct = *(Product**)v1;
+	const Product* pProduct = (const Product*)v1;
 	printProduct(pProduct);
 }
 
@@ -195,11 +151,9 @@ void generateBarcode(Product* pProd)
 
 	strcpy(temp, getProductTypePrefix(pProd->type));
 	do {
-		barcodeNum = MIN_BARCODE + rand() % (RAND_MAX - MIN_BARCODE + 1); //Minimum 5 digits
+		barcodeNum = MIN_BARCODE + rand() % (RAND_MAX - MIN_BARCODE + 1); 
 	} while (barcodeNum > MAX_BARCODE);
-
 	sprintf(temp + strlen(temp), "%d", barcodeNum);
-
 	strcpy(pProd->barcode, temp);
 }
 
@@ -224,25 +178,21 @@ void getBarcodeCode(char* code)
 		}
 		else
 		{
-			//check first PREFIX_LENGTH letters are upper case and valid type prefix
 			char* typeSubStr = (char*)malloc(PREFIX_LENGTH + 1);
-			if (!typeSubStr)
-				return;
+			if (!typeSubStr) return;
 			strncpy(typeSubStr, temp, PREFIX_LENGTH);
 			typeSubStr[PREFIX_LENGTH] = '\0';
 			int prefixOk = 0;
 			int i;
-
 			for (i = 0; i < eNofProductType; i++)
 			{
 				if (strcmp(typeSubStr, typePrefix[i]) == 0)
 				{
 					prefixOk = 1;
-					break; //found valid type prefix
+					break; 
 				}
 			}
-
-			free(typeSubStr); //free the allocated memory
+			free(typeSubStr);
 
 			if (!prefixOk)
 			{
@@ -262,7 +212,6 @@ void getBarcodeCode(char* code)
 					}
 					digCount++;
 				}
-
 				if (digCount != BARCODE_DIGITS_LENGTH)
 				{
 					puts("Incorrect number of digits");
@@ -278,7 +227,6 @@ void getBarcodeCode(char* code)
 eProductType getProductType()
 {
 	int option;
-
 	printf("\n");
 	do {
 		printf("Please enter one of the following types\n");
@@ -286,53 +234,43 @@ eProductType getProductType()
 			printf("%d for %s\n", i, typeStr[i]);
 		scanf("%d", &option);
 	} while (option < 0 || option >= eNofProductType);
-
 	getchar();
-
 	return (eProductType)option;
 }
 
 const char* getProductTypeStr(eProductType type)
 {
-	if (type < 0 || type >= eNofProductType)
-		return NULL;
+	if (type < 0 || type >= eNofProductType) return NULL;
 	return typeStr[type];
 }
 
 const char* getProductTypePrefix(eProductType type)
 {
-	if (type < 0 || type >= eNofProductType)
-		return NULL;
+	if (type < 0 || type >= eNofProductType) return NULL;
 	return typePrefix[type];
 }
 
 int isProduct(const Product* pProduct, const char* barcode)
 {
-	if (strcmp(pProduct->barcode, barcode) == 0)
-		return 1;
+	if (strcmp(pProduct->barcode, barcode) == 0) return 1;
 	return 0;
 }
 
 void updateProductCount(Product* pProduct)
 {
 	int count;
-
 	do {
 		printf("How many items to add to stock? ");
 		scanf("%d", &count);
 	} while (count < 1);
-
 	pProduct->count += count;
 }
 
-
-void	freeProduct(Product* pProduct)
+void freeProduct(Product* pProduct)
 {
-	//nothing to free!!!!
 }
 
 void readBarcodeFromCompressed(const BYTE* data, char* Barcode, eProductType* category) {
-
 	int type = (data[2] >> 2) & 0x3;
 	*category = type;
 	strcpy(Barcode, typePrefix[type]);
@@ -342,16 +280,13 @@ void readBarcodeFromCompressed(const BYTE* data, char* Barcode, eProductType* ca
 	Barcode[5] = (char)((data[1] & 0xf) + '0');
 	Barcode[6] = (char)((data[2] >> 4) + '0');
 	Barcode[7] = '\0';
-
 }
 
 int readProductNameFromCompressed(const BYTE* data, char* name, FILE* fp) {
 	int len;
 	len = (data[2] & 0x3) << 2 | (data[3] >> 6);
-
 	char* temp = (char*)malloc(sizeof(char) * len + 1);
 	CHECK_RETURN_0(temp);
-
 	if (fread(temp, sizeof(char), len, fp) != len) {
 		free(temp);
 		return 0;

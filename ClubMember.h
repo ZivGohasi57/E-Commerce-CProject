@@ -1,12 +1,12 @@
 #pragma once
 
 
-#define YEAR_1 2 // max months 23
-#define YEAR_1_DISCOUNT	0.1F   // max 2.3
-#define YEAR_2	5			// max months 59
+#define YEAR_1 2 
+#define YEAR_1_DISCOUNT	0.1F   
+#define YEAR_2	5			
 #define BASE_2_DISCOUNT	2.5F
-#define YEAR_2_DISCOUNT 0.5F	// max 4.5
-#define MAX_DISCOUNT	7.5F	// max 7.5
+#define YEAR_2_DISCOUNT 0.5F	
+#define MAX_DISCOUNT	7.5F	
 
 
 struct Customer_;

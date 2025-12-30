@@ -3,8 +3,8 @@
 #define MIN_YEAR 2024
 #define MAX_YEAR 2030
 
-#define MAX_DATE_STR_LEN 11 // dd/mm/yyyy + null terminator
-#define DATE_FORMAT_LEN 8 // ddmmyyyy
+#define MAX_DATE_STR_LEN 11 
+#define DATE_FORMAT_LEN 8 
 #include "FileHelper.h"
 
 typedef struct

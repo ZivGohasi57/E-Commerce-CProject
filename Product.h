@@ -21,14 +21,13 @@ typedef struct
 	float			price;
 	int				count;
 	Date			expiryDate;
-}Product;
+} Product;
 
 void			initProduct(Product* pProduct);
 void			initProductNoBarcode(Product* pProduct);
 void			initProductName(Product* pProduct);
 void			printProduct(const Product* pProduct);
-void			printProductPtr(void* v1);
-
+void			printProductPtr(const void* v1);
 
 int				saveProductToFile(const Product* pProduct, FILE* fp);
 int				loadProductFromFile(Product* pProduct, FILE* fp);
@@ -38,8 +37,8 @@ void			generateBarcode(Product* pProd);
 void			getBarcodeCode(char* code);
 int				isProduct(const Product* pProduct, const char* barcode);
 eProductType	getProductType();
-const char* getProductTypeStr(eProductType type);
-const char* getProductTypePrefix(eProductType type);
+const char*		getProductTypeStr(eProductType type);
+const char*		getProductTypePrefix(eProductType type);
 
 int				compareProductsByName(const void* prod1, const void* prod2);
 int				compareProductsByCount(const void* prod1, const void* prod2);

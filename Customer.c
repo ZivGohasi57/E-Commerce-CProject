@@ -106,7 +106,7 @@ char* combineFirstLast(char** parts)
 		{
 			strcat(temp, pNameParts[j]);
 			strcat(temp, NAMES_SEP);
-			free(pNameParts[j]); //do not need
+			free(pNameParts[j]); 
 		}
 		free(pNameParts);
 		pNameParts = NULL;
@@ -114,7 +114,7 @@ char* combineFirstLast(char** parts)
 		if (i == 0)
 			strcat(temp, NAME_PARTS_SEP);
 	}
-	temp[strlen(temp) - 1] = '\0'; //remove last space
+	temp[strlen(temp) - 1] = '\0'; 
 	
 	char* combineName = myStrDup(temp);
 	return combineName;
@@ -201,7 +201,7 @@ int	isCustomerById(const Customer* pCust, const char* id)
 void freeCustomer(Customer* pCust)
 {
 	if (pCust->pCart)
-		pay(pCust); //will free every thing
+		pay(pCust); 
 	free(pCust->name);
 }
 
@@ -209,7 +209,7 @@ void saveCustomerToFile(const Customer* pCust, FILE* fp)
 {
 	fprintf(fp, "%s\n%s\n", pCust->name, pCust->sId);
 	if (!pCust->pDerivedObj)
-		fprintf(fp, "%d\n", 0); // Not a club member
+		fprintf(fp, "%d\n", 0); 
 }
 
 int loadCustomerFromFile(Customer* pCust, FILE* fp)

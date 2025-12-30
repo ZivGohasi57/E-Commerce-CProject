@@ -28,7 +28,7 @@ float getTotalPrice(const ShoppingCart* pCart)
 int addItemToCart(ShoppingCart* pCart, const char* barcode, float price, int count)
 {
 	ShoppingItem* pItem = getItemByBarcode(pCart, barcode);
-	if (!pItem) //new item
+	if (!pItem) 
 	{
 		pItem = createItem(barcode, price, count);
 		
@@ -36,7 +36,7 @@ int addItemToCart(ShoppingCart* pCart, const char* barcode, float price, int cou
 
 		return insertNewShoppingItemToList(&pCart->shoppingItems, pItem);
 	}
-	else //item already in cart
+	else 
 	{
 		pItem->count += count;
 		return 1;
@@ -45,7 +45,7 @@ int addItemToCart(ShoppingCart* pCart, const char* barcode, float price, int cou
 
 int insertNewShoppingItemToList(LIST* pShoppingList, ShoppingItem* pitem)
 {
-	NODE* pN = pShoppingList->head.next; //first Node
+	NODE* pN = pShoppingList->head.next; 
 	NODE* pPrevNode = &pShoppingList->head;
 	ShoppingItem* pTemp;
 	int compRes;
@@ -54,13 +54,13 @@ int insertNewShoppingItemToList(LIST* pShoppingList, ShoppingItem* pitem)
 	{
 		pTemp = (ShoppingItem*)pN->key;
 		compRes = strcmp(pTemp->barcode, pitem->barcode);
-		if (compRes == 0) //found a shopping item with this barcode in the cart
+		if (compRes == 0) 
 		{
 			printf("Not new product\n");
 			return 0;
 		}
 
-		if (compRes > 0) //found a place for new item, the next one bigger
+		if (compRes > 0) 
 		{	
 			if (!L_insert(pPrevNode, pitem))
 				return 0;
@@ -71,7 +71,7 @@ int insertNewShoppingItemToList(LIST* pShoppingList, ShoppingItem* pitem)
 		pN = pN->next;
 	}
 
-	//insert at end
+	
 	if (!L_insert(pPrevNode, pitem))
 		return 0;
 	return 1;
@@ -85,7 +85,7 @@ float printShoppingCart(const ShoppingCart* pCart)
 
 	L_print(&pCart->shoppingItems, printItem);
 
-	/*printf("Total bill to pay: %.2f\n", price);*/
+	
 
 	return price;
 }
@@ -96,7 +96,7 @@ ShoppingItem* getItemByBarcode(ShoppingCart* pCart, const char* barcode)
 {
 	ShoppingItem temp = {"", 0.0, 0};
 	strncpy(temp.barcode, barcode, BARCODE_LENGTH);
-	temp.barcode[BARCODE_LENGTH] = '\0'; // Ensure null-termination
+	temp.barcode[BARCODE_LENGTH] = '\0'; 
     const NODE* pN = L_find(pCart->shoppingItems.head.next, &temp, compareShoppingItemsByBarcode);
 
 

@@ -8,36 +8,32 @@
 #include "SuperFile.h"
 
 const char* FILE_NAME;
+
 int main(int argc, char* argv[])
 {
 	if (argc != 3) {
 		printf("Error in prams\n");
-		system("pause");
 		return -1;
 	}
 	int isCompressed;
 	if (!sscanf(argv[1], "%d", &isCompressed)) {
 		printf("Error in prams\n");
-		system("pause");
 		return -1;
 	}
 	FILE_NAME = argv[2];
 
 	SuperMarket	market;
-
 	srand((unsigned int)time(NULL));
 
-	if (!initSuperMarket(&market, FILE_NAME, CUSTOMER_FILE_NAME, isCompressed))
-	{
-		printf("error init Super Market");
+	if (!initSuperMarket(&market, FILE_NAME, CUSTOMER_FILE_NAME, isCompressed)) {
+		printf("Error init Super Market\n");
 		return 0;
 	}
 
 	int option;
 	int stop = 0;
 
-	do
-	{
+	do {
 		option = menu();
 		switch (option)
 		{
@@ -48,6 +44,12 @@ int main(int argc, char* argv[])
 		case eAddProduct:
 			if (!addProduct(&market))
 				printf("Error adding product\n");
+			break;
+		
+		
+		case eRemoveProduct:
+			if (!removeProduct(&market))
+				printf("Error removing product\n");
 			break;
 
 		case eAddCustomer:
@@ -97,8 +99,7 @@ int main(int argc, char* argv[])
 	if (!saveSuperMarketToFile(&market, FILE_NAME, CUSTOMER_FILE_NAME, isCompressed))
 		printf("Error saving supermarket to file\n");
 
-	freeMarket(&market);
-
+	freeAllResources(&market);
 	return 1;
 }
 
@@ -111,7 +112,6 @@ int menu()
 		printf("%d - %s\n", i, menuStrings[i]);
 	printf("%d - Quit\n", EXIT);
 	scanf("%d", &option);
-	//clean buffer
 	char tav;
 	scanf("%c", &tav);
 	return option;

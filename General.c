@@ -10,7 +10,6 @@ char* getStrExactLength(const char* msg)
 	char* str;
 	char temp[MAX_STR_LEN];
 	getsStrFixSize(temp, MAX_STR_LEN, msg);
-
 	str = getDynStr(temp);
 	return str;
 }
@@ -18,12 +17,8 @@ char* getStrExactLength(const char* msg)
 char* getDynStr(char* str)
 {
 	char* theStr;
-
 	theStr = strdup(str);
-
-	if (!theStr)
-		return NULL;
-
+	if (!theStr) return NULL;
 	return theStr;
 }
 
@@ -42,9 +37,8 @@ char* myGets(char* buffer, int size, FILE* source)
 		do
 		{
 			ok = fgets(buffer, size, source);
-			if (!ok)
-				return NULL;
-			while (len = strlen(buffer))
+			if (!ok) return NULL;
+			while ((len = strlen(buffer)))
 			{
 				if (iscntrl(buffer[len - 1]))
 					buffer[len - 1] = '\0';
@@ -69,9 +63,7 @@ char** splitCharsToWords(char* str, int* pCount, const char* del, size_t* pTotal
 	while (word != NULL)
 	{
 		wordsArray = (char**)safeRealloc(wordsArray, (count + 1) * sizeof(char*));
-
-		if(!wordsArray)
-			return 0;
+		if(!wordsArray) return 0;
 
 		wordsArray[count] = getDynStr(word);
 		count++;
@@ -86,58 +78,46 @@ char** splitCharsToWords(char* str, int* pCount, const char* del, size_t* pTotal
 float getPositiveFloat(const char* msg)
 {
 	float val;
-
 	do {
 		puts(msg);
 		scanf("%f", &val);
 	} while (val < 0);
-
 	return val;
 }
 
 int	getPositiveInt(const char* msg)
 {
 	int val;
-
 	do {
 		puts(msg);
 		scanf("%d", &val);
 	} while (val < 0);
-
 	return val;
 }
 
 int	countCharInString(const char* str, char tav)
 {
 	int count = 0;
-
-	while (*str)
-	{
-		if (*str == tav)
-			count++;
+	while (*str) {
+		if (*str == tav) count++;
 		str++;
 	}
-
 	return count;
 }
 
 int	checkEmptyString(char* str)
 {
-	while (*str)
-	{
-		if (!isspace(*str))
-			return 0;
+	while (*str) {
+		if (!isspace(*str)) return 0;
 		str++;
 	}
-
 	return 1;
 }
 
 void* safeRealloc(void* ptr, size_t size)
 {
 	void* newPtr = realloc(ptr, size);
-	if (!newPtr)
-	{
+	if (!newPtr) {
 		free(ptr);
 		return NULL;
 	}
@@ -148,19 +128,15 @@ char* myStrDup(const char* str)
 {
 	size_t len = strlen(str);
 	char* newStr = (char*)malloc((len + 1) * sizeof(char));
-	if(newStr)
-		strcpy(newStr, str);
+	if(newStr) strcpy(newStr, str);
 	return newStr;	
 }
 
 int checkAlphaSpaceStr(const char* str)
 {
-	while (*str)
-	{
-		if (*str != ' ') //We allow space!
-		{
-			if (!isalpha(*str))
-				return 0;
+	while (*str) {
+		if (*str != ' ') {
+			if (!isalpha(*str)) return 0;
 		}
 		str++;
 	}
@@ -169,8 +145,7 @@ int checkAlphaSpaceStr(const char* str)
 
 void toLowerStr(char* str)
 {
-	while (*str)
-	{
+	while (*str) {
 		*str = tolower(*str);
 		str++;
 	}
@@ -180,15 +155,12 @@ void generalArrayFunction(void* arr, int size, int typeSize, void(*func)(void* e
 {
 	for (int i = 0; i < size; i++)
 		func((char*)(arr)+i * typeSize);
-
 }
 
 void printMessage(const char* str, ...) {
 	va_list messages;
 	va_start(messages, str);
-	
 	const char* curr = str;
-
 	while (curr != NULL) {
 		printf("%s ", curr);
 		curr =va_arg(messages,char*);
